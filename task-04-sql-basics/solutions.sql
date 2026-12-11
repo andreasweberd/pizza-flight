@@ -41,14 +41,12 @@ ORDER BY city ASC;
 -- 8. Find all customers whose email starts with 'l' (first_name, last_name, email).
 SELECT first_name, last_name, email
 FROM CUSTOMERS
-WHERE email LIKE '1%';
+WHERE email LIKE 'l%';
 
 -- 9. Find all COMPLETED orders placed in March 2026 (order_id, order_timestamp, payment_method, total_price).
 SELECT order_id, order_timestamp, payment_method
 FROM ORDERS
-WHERE status = 'completed'
-AND order_timestamp >= '2026-03-01'
-AND order_timestamp < '2026-04-01';
+WHERE ORDER_TIMESTAMP LIKE '2026-03%'
 
 -- 10. Find all guest orders where customer_id is NULL (order_id, machine_id, order_timestamp, total_price).
 SELECT order_id, machine_id, order_timestamp
