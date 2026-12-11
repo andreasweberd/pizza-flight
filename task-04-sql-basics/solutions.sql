@@ -13,7 +13,7 @@ SELECT * category, name, base_price FROM pizzas
 SELECT code, lovation_name, status FROM machines WHERE city = 'Berlin'
 
 -- 4. Find all vegetarian pizzas that cost less than 8.50 (name, base_price).
-SELECT name, base_price FROM PIZZAS WHERE IS_VEGETERIAN = TRUE AND base_ürice < 8.5
+SELECT name, base_price FROM PIZZAS WHERE IS_VEGETERIAN = TRUE AND base_ï¿½rice < 8.5
 
 -- 5. List all customers (first_name, last_name, loyalty_points) ordered by loyalty_points DESC.
 SELECT first_name, last_name, loyalty_points  FROM CUSTOMERS ORDER BY LOYALTY_POINTS asc "From down to up"
@@ -31,4 +31,4 @@ SELECT first_name, last_name, email FROM CUSTOMERS WHERE email LIKE 'L%'
 SELECT * FROM orders WHERE ORDER_TIMESTAMP LIKE '2026-03%'
 
 -- 10. Find all guest orders where customer_id is NULL (order_id, machine_id, order_timestamp, total_price).
-SELECT * FROM order_id, machine_id, order_timestamp, total_price  WHERE custom_id = NULL
+SELECT * FROM order_id, machine_id, order_timestamp, total_price  WHERE custom_id is NULL
