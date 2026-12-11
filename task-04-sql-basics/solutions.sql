@@ -4,16 +4,16 @@
 -- =============================================================================
 
 -- 1. Select all columns from the pizzas table.
-
+SELECT * FROM PIZZAS;
 
 -- 2. List the name, category, and base_price of all pizzas.
-
+SELECT NAME; CATREGORY; BASE_PRICES FROM PIZZAS;
 
 -- 3. Find all vending machines located in 'Berlin' (code, location_name, status).
-
+SELECT CODE, LOCATION_NAME, STATUS FROM MACHINES WHERE CITY = 'Berlin';
 
 -- 4. Find all vegetarian pizzas that cost less than 8.50 (name, base_price).
-
+SELECT * FROM PIZZAS WHERE is_vegetarian = TRUE AND base_price < 8.5;
 
 -- 5. List all customers (first_name, last_name, loyalty_points) ordered by loyalty_points DESC.
 
