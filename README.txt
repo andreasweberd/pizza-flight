@@ -16,19 +16,22 @@ finally to writing real ANSI SQL queries against an H2 database in DBeaver.
 
 PROJECT ROADMAP
 ------------------------------------------------------------------------------
-# | Folder                    | Topic                           | Submission
---+---------------------------+---------------------------------+-------------
-1 | task-01-flowchart/        | Program Flowchart               | Photo (.jpg)
-2 | task-02-erm/              | ERM (Chen Notation)             | Photo (.jpg)
-3 | task-03-relational-model/ | Relational Model (Tables/PK/FK) | Photo (.jpg)
-4 | task-04-sql-basics/       | Basic SQL Queries (SELECT)      | solutions.sql
-5 | task-05-sql-joins/        | SQL Joins (INNER / LEFT JOIN)   | solutions.sql
-6 | task-06-sql-aggregations/ | Aggregations (GROUP BY/HAVING)  | solutions.sql
-7 | task-07-sql-crud/         | CRUD (INSERT / UPDATE / DELETE) | solutions.sql
-8 | task-08-sql-ddl/          | DDL (CREATE / ALTER TABLE)      | solutions.sql
+#  | Folder                         | Topic                          | File
+---+--------------------------------+--------------------------------+----------
+1  | task-01-flowchart/             | Program Flowchart              | Photo
+2  | task-02-erm/                   | ERM (Chen Notation)            | Photo
+3  | task-03-relational-model/      | Relational Model (Tables/PK/FK)| Photo
+4  | task-04-sql-basics/            | Basic SQL Queries (SELECT)     | solutions
+4b | task-04b-intro-to-joins/       | Lab: Intro to Aliases & Joins  | workbook
+5  | task-05-sql-joins/             | SQL Joins (INNER / LEFT JOIN)  | solutions
+5b | task-05b-intro-to-aggregations/| Lab: Intro to GROUP BY/HAVING  | workbook
+6  | task-06-sql-aggregations/      | Aggregations (GROUP BY/HAVING) | solutions
+7  | task-07-sql-crud/              | CRUD (INSERT / UPDATE / DELETE)| solutions
+8  | task-08-sql-ddl/               | DDL (CREATE / ALTER TABLE)     | solutions
 
-Each folder contains a TASK.txt file with full instructions. Read it with:
-    less task-01-flowchart/TASK.txt
+Each folder contains a TASK.txt file with full instructions (and Tasks 5-8
+also include a GUIDE.txt cheat sheet with worked examples). Read with:
+    less task-04b-intro-to-joins/TASK.txt
 
 IMPORTANT FOR TASKS 1-3:
 Do NOT look inside the database/ folder before completing Tasks 2 and 3!
