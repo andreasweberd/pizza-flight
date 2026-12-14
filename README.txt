@@ -49,10 +49,10 @@ you CANNOT push directly to "master".
        git clone https://github.com/andreasweberd/pizza-flight.git
        cd pizza-flight
 
-2. Create and switch to your own branch using your name in lowercase with a
-   hyphen (example: max-mustermann):
+2. Create and switch to your own branch using your name in lowercase with an
+   underscore (example: max_mustermann):
 
-       git checkout -b firstname-lastname
+       git checkout -b firstname_lastname
 
    Verify you are on your own branch (the "*" must be next to your name,
    NOT "master"):
@@ -64,7 +64,7 @@ you CANNOT push directly to "master".
        git status
        git add .
        git commit -m "Complete task 01: flowchart"
-       git push -u origin firstname-lastname
+       git push -u origin firstname_lastname
 
    For later commits on the same branch, "git push" is enough.
 
