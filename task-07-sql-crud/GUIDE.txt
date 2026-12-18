@@ -1,0 +1,63 @@
+==============================================================================
+GUIDE - SQL CRUD CHEAT SHEET (INSERT, UPDATE, DELETE) (FOR TASK 07)
+==============================================================================
+
+GOLDEN SAFETY RULE:
+Before running ANY "UPDATE" or "DELETE", test your WHERE clause with a
+"SELECT *" first! An UPDATE or DELETE without a WHERE clause modifies or
+deletes EVERY SINGLE ROW in the table!
+
+    -- Step 1 (SAFE CHECK):
+    SELECT * FROM toppings WHERE name = 'Garlic Sauce';
+    -- Step 2 (ONLY when Step 1 shows the exact row(s) you expect):
+    DELETE FROM toppings WHERE name = 'Garlic Sauce';
+
+
+1. INSERT (ADD NEW ROWS)
+------------------------------------------------------------------------------
+Always list the column names explicitly (skip auto-generated ID columns):
+
+    INSERT INTO toppings (name, extra_price, is_vegan)
+    VALUES ('Basil', 0.70, TRUE);
+
+Standard ANSI SQL literals:
+  - Strings    : 'single quotes'
+  - Numbers    : 8.80  (dot, NOT comma!)
+  - Booleans   : TRUE / FALSE
+  - Dates      : DATE '2026-03-15'
+  - Timestamps : TIMESTAMP '2026-03-15 18:00:00'
+
+
+2. UPDATE (MODIFY EXISTING ROWS)
+------------------------------------------------------------------------------
+    UPDATE toppings
+    SET extra_price = extra_price + 0.20
+    WHERE is_vegan = TRUE;
+
+Updating multiple columns at once (separate with commas):
+    UPDATE machines
+    SET status = 'ACTIVE', location_name = 'Airport Terminal 2 Gate A'
+    WHERE code = 'PF-FRA-01';
+
+
+3. DELETE (REMOVE ROWS) & FOREIGN KEY ORDER
+------------------------------------------------------------------------------
+    DELETE FROM toppings
+    WHERE name = 'Basil';
+
+FOREIGN KEY RULE:
+A database will REFUSE to delete a parent row if a child table still has a
+Foreign Key pointing to it! (Referential integrity protection.)
+
+Example: "order_items" references "orders" (order_id).
+To delete an order, delete in CHILD-FIRST order:
+  1. DELETE FROM order_items WHERE order_id = ...;
+  2. DELETE FROM orders      WHERE order_id = ...;
+
+
+4. RESETTING YOUR DATABASE ANYTIME
+------------------------------------------------------------------------------
+Made a mistake or want to test solutions.sql from scratch?
+Open "database/schema_and_seed.sql" in DBeaver and execute the entire script
+(Alt+X). It resets all 8 tables back to their original state!
+Remember: do NOT commit changes to database/pizza_flight.mv.db.
