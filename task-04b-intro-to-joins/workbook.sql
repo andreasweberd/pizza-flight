@@ -17,8 +17,8 @@ FROM orders
 CROSS JOIN machines;
 
 -- Answer 2a: How many rows did Demo 2a return, and why?
--- Answer: 90 Zeilen. Jede Zeile aus orders mit jeder Zeile aus machines
--- kombiniert (kartesisches Produkt): Anzahl Bestellungen x Anzahl Automaten = 90.
+-- Answer: 90 lines. Each line from “orders” combined with each line from “machines”
+-- Cartesian product: Number of orders × Number of machines = 90.
 
 -- Demo 2b (proper INNER JOIN with ON):
 SELECT orders.order_id, machines.code
@@ -26,7 +26,7 @@ FROM orders
 INNER JOIN machines ON orders.machine_id = machines.machine_id;
 
 -- Answer 2b: How many rows did Demo 2b return?
--- Answer: Es kommen genau so viele Zeilen wie in Demo 1, denn jede Bestellung gehört zu genau einem Automaten:
+-- Answer: There are exactly as many lines as in Demo 1, because each order belongs to exactly one vending machine.
 
 
 -- --- STEP 3: Table Aliases & Column Aliases ----------------------------------
@@ -48,8 +48,8 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer: Weil es die Spalte city in machines und in customers gibt. Ohne Alias weiß
--- die Datenbank nicht, welche gemeint ist.
+-- Answer: Because the “city” column exists in both ‘machines’ and “customers.” Without an alias,
+-- the database doesn't know which one is meant.
 
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
@@ -72,8 +72,8 @@ LEFT JOIN customers c ON o.customer_id = c.customer_id
 WHERE c.customer_id IS NULL;
 
 -- Answer 4: Which order_ids disappeared in Demo 4a and reappeared in Demo 4b?
--- Answer: Die order_ids 4,9 und 14. Der INNER JOIN
--- findet für sie keinen Kunden und lässt sie weg, der LEFT JOIN behält sie mit NULL.
+-- Answer: The order_ids 4, 9, and 14. The INNER JOIN
+-- finds no customer for them and leaves them out, while the LEFT JOIN keeps them with NULL.
 
 
 -- --- STEP 5: Chaining 2 Joins (M:N Junction Table) ---------------------------
