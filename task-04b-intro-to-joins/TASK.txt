@@ -1,0 +1,157 @@
+==============================================================================
+TASK 04b - DISCOVERY LAB: INTRO TO ALIASES & JOINS (BEFORE TASK 05)
+==============================================================================
+
+OBJECTIVE
+------------------------------------------------------------------------------
+Before tackling Task 05, work through these 5 short experiments in DBeaver.
+You will discover WHY joins exist, HOW aliases work, the difference between
+INNER JOIN and LEFT JOIN, and how to bridge an M:N junction table.
+
+HOW TO WORK:
+1. Open task-04b-intro-to-joins/workbook.sql in DBeaver (connected to
+   database/pizza_flight.mv.db).
+2. Run each demo query one by one (Ctrl+Enter / Cmd+Enter) and observe the
+   result.
+3. Fill in the short "-- Answer:" comments and the 2 tiny warm-up queries
+   in workbook.sql, then commit and push to YOUR OWN BRANCH.
+
+
+STEP 1 - THE PROBLEM: WHY ONE TABLE IS NOT ENOUGH
+------------------------------------------------------------------------------
+Run Demo 1 in workbook.sql:
+    SELECT order_id, machine_id, total_price FROM orders;
+
+Look at the result: order 1 was placed at machine_id = 1.
+Which city is machine_id = 1 in? You CANNOT tell from the "orders" table
+alone - the city lives in the "machines" table!
+To combine columns from two related tables in one result, we use a JOIN.
+
+
+STEP 2 - THE "AHA!" MOMENT: WHAT HAPPENS IF YOU FORGET "ON"?
+------------------------------------------------------------------------------
+Run Demo 2a (a CROSS JOIN - every row paired with every row):
+    SELECT orders.order_id, machines.code
+    FROM orders
+    CROSS JOIN machines;
+
+Notice: 15 orders x 6 machines = 90 rows! Every order was blindly glued to
+all 6 machines, even the 5 wrong ones.
+
+Now run Demo 2b (an INNER JOIN with an ON condition):
+    SELECT orders.order_id, machines.code
+    FROM orders
+    INNER JOIN machines ON orders.machine_id = machines.machine_id;
+
+Result: 15 rows! The "ON" clause tells SQL the matching rule:
+"Only glue an order row to the machine row whose machine_id matches."
+
+
+STEP 3 - ALIASES (TABLE ALIASES & COLUMN ALIASES)
+------------------------------------------------------------------------------
+Typing full table names like "orders.machine_id = machines.machine_id" gets
+long fast. SQL lets you give temporary nicknames called ALIASES.
+Important: An alias ONLY exists for that single query - it NEVER renames
+anything in the actual database!
+
+A) TABLE ALIASES (short names for tables)
+   Write the short name right after the table name (AS is optional for tables):
+
+       SELECT o.order_id, m.code, m.city
+       FROM orders AS o
+       INNER JOIN machines AS m ON o.machine_id = m.machine_id;
+
+   (Most SQL developers write "FROM orders o INNER JOIN machines m" without
+   the word AS - both are valid ANSI SQL!)
+
+   WHY TABLE ALIASES MATTER - AMBIGUOUS COLUMNS:
+   Both "machines" AND "customers" have a column named "city"!
+   If you join both tables and write "SELECT city ...", H2 stops with an
+   error: "Column CITY is ambiguous" (which city do you mean?).
+   With table aliases, you make it crystal clear:
+       m.city   -> the vending machine's city
+       c.city   -> the customer's home city
+
+B) COLUMN ALIASES (clean headers in the result table)
+   Use "AS new_name" in the SELECT list to rename a result column:
+
+       SELECT m.city AS machine_city,
+              c.city AS customer_city,
+              o.total_price AS order_total
+       FROM orders o
+       INNER JOIN machines m ON o.machine_id = m.machine_id
+       INNER JOIN customers c ON o.customer_id = c.customer_id;
+
+   Column aliases are super useful when:
+     - Two joined tables share a column name (e.g. pizzas.name AS pizza_name,
+       toppings.name AS topping_name).
+     - You calculate a new value (e.g. base_price * 2 AS two_pizzas_price).
+     - You use aggregate functions in Task 06 (e.g. COUNT(*) AS order_count).
+
+Run Demos 3a and 3b in workbook.sql to see aliases in action!
+
+
+STEP 4 - INNER JOIN VS. LEFT JOIN (WHERE DID THE GUEST ORDERS GO?)
+------------------------------------------------------------------------------
+Run Demo 4a (INNER JOIN between orders and customers):
+    SELECT o.order_id, c.first_name, c.last_name
+    FROM orders o
+    INNER JOIN customers c ON o.customer_id = c.customer_id
+    ORDER BY o.order_id;
+
+Count the rows: only 12 rows! Wait - there are 15 orders in "orders"!
+Orders 4, 9, and 14 DISAPPEARED because they are guest orders
+(customer_id IS NULL), so they have no matching row in "customers".
+
+Now run Demo 4b - change ONE word from INNER to LEFT:
+    SELECT o.order_id, c.first_name, c.last_name
+    FROM orders o
+    LEFT JOIN customers c ON o.customer_id = c.customer_id
+    ORDER BY o.order_id;
+
+Now you get ALL 15 rows! Orders 4, 9, and 14 are kept, with NULL in the
+customer columns.
+
+Rule of thumb:
+  - INNER JOIN : Keep ONLY rows that match in BOTH tables.
+  - LEFT JOIN  : Keep ALL rows from the LEFT table; fill with NULL if the
+                 RIGHT table has no match.
+
+Now run Demo 4c (add WHERE c.customer_id IS NULL to Demo 4b):
+    SELECT o.order_id, o.total_price
+    FROM orders o
+    LEFT JOIN customers c ON o.customer_id = c.customer_id
+    WHERE c.customer_id IS NULL;
+
+You just discovered the classic SQL pattern for finding UNMATCHED rows
+(like customers with no orders, or pizzas never ordered)!
+
+
+STEP 5 - CHAINING TWO JOINS (BRIDGING AN M:N JUNCTION TABLE)
+------------------------------------------------------------------------------
+Remember Task 03? An M:N relationship (like Pizza <-> Topping) needs a
+junction table in the middle:
+
+    +--------+       +----------------+       +----------+
+    | pizzas |       | pizza_toppings |       | toppings |
+    +--------+       +----------------+       +----------+
+    |pizza_id| <---  | pizza_id (FK)  |       |topping_id|
+    |name    |       | topping_id (FK)| --->  |name      |
+    +--------+       +----------------+       +----------+
+
+To get from "pizzas" to "toppings", simply chain TWO JOINs:
+  1. Join "pizzas p" to "pizza_toppings pt" on p.pizza_id = pt.pizza_id
+  2. Join "pizza_toppings pt" to "toppings t" on pt.topping_id = t.topping_id
+
+Run Demo 5 in workbook.sql, then complete Warm-up A and Warm-up B!
+
+
+SUBMISSION REQUIREMENTS
+------------------------------------------------------------------------------
+1. Complete the "-- Answer:" lines and Warm-ups A & B in
+   task-04b-intro-to-joins/workbook.sql and verify all queries run in DBeaver.
+2. Commit and push to YOUR OWN BRANCH (never master):
+
+       git add task-04b-intro-to-joins/workbook.sql
+       git commit -m "Complete task 04b: intro to aliases and joins"
+       git push
