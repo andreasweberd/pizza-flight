@@ -1,0 +1,68 @@
+==============================================================================
+GUIDE - SQL AGGREGATIONS & GROUP BY CHEAT SHEET (FOR TASK 06)
+==============================================================================
+
+If you have not done task-05b-intro-to-aggregations/ yet, complete it first!
+
+
+1. AGGREGATE FUNCTIONS
+------------------------------------------------------------------------------
+  COUNT(*)         Count all rows in the group (includes NULLs)
+  COUNT(col)       Count rows where col is NOT NULL (use on LEFT JOIN!)
+  SUM(col)         Sum of values
+  AVG(col)         Average of values (use ROUND(AVG(col), 2) for 2 decimals)
+  MIN(col)         Smallest value
+  MAX(col)         Largest value
+
+Always name aggregate columns with AS (column alias):
+    SELECT COUNT(*) AS machine_count FROM machines;
+
+
+2. CLAUSE ORDER (MUST BE WRITTEN IN THIS ORDER)
+------------------------------------------------------------------------------
+    SELECT   <group columns>, <aggregates AS alias>
+    FROM     <table1>
+    JOIN     <table2> ON ...
+    WHERE    <filter INDIVIDUAL ROWS before grouping>
+    GROUP BY <every non-aggregated column in SELECT>
+    HAVING   <filter GROUPS after grouping (uses COUNT/SUM/AVG...)>
+    ORDER BY <column or alias> [ASC | DESC];
+
+
+3. WORKED EXAMPLES (RUNNABLE IN DBEAVER)
+------------------------------------------------------------------------------
+Example A - WHERE + GROUP BY + ORDER BY:
+    -- Average calories per category for vegetarian pizzas only
+    SELECT category,
+           COUNT(*) AS veg_count,
+           ROUND(AVG(calories), 1) AS avg_calories
+    FROM pizzas
+    WHERE is_vegetarian = TRUE
+    GROUP BY category
+    ORDER BY avg_calories DESC;
+
+Example B - JOIN + GROUP BY + HAVING:
+    -- Cities with more than 1 vending machine
+    SELECT city, COUNT(*) AS machine_count
+    FROM machines
+    GROUP BY city
+    HAVING COUNT(*) > 1;
+
+Example C - LEFT JOIN + COUNT(col) + COALESCE:
+    -- Every customer and their total spending (0.00 if no orders)
+    SELECT c.first_name,
+           c.last_name,
+           COUNT(o.order_id) AS order_count,
+           COALESCE(SUM(o.total_price), 0) AS total_spent
+    FROM customers c
+    LEFT JOIN orders o ON c.customer_id = o.customer_id
+    GROUP BY c.customer_id, c.first_name, c.last_name
+    ORDER BY total_spent DESC;
+
+
+4. QUICK TROUBLESHOOTING
+------------------------------------------------------------------------------
+- "Column X must be in GROUP BY" -> Add every non-aggregated SELECT column
+                                    to GROUP BY.
+- Used aggregate inside WHERE?   -> Move that condition to HAVING!
+- LEFT JOIN shows 1 instead of 0 -> Use COUNT(right_table.id), NOT COUNT(*)!
