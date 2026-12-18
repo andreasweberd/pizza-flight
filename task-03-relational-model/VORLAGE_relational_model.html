@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorlage - Relational Model Pizza Flight</title>
+<style>
+  body { margin: 0; padding: 24px; background: #fff; font-family: Arial, Helvetica, sans-serif; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p  { margin: 0 0 12px; font-size: 13px; color: #444; }
+  svg { width: 100%; max-width: 1100px; height: auto; display: block; }
+  @media print { body { padding: 0; } p { display: none; } }
+</style>
+</head>
+<body>
+<h1>Pizza Flight - Relational Model (Vorlage zum Abzeichnen)</h1>
+<p>PK = unterstrichen, FK = markiert mit Pfeil zum referenzierten PK. Junction Tables (gelb) = aufgeloeste M:N-Beziehungen.</p>
+<svg id="d" viewBox="0 0 1060 960" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f4e9c"/>
+    </marker>
+  </defs>
+  <g id="arrows" fill="none" stroke="#1f4e9c" stroke-width="2" marker-end="url(#arr)"></g>
+  <g id="boxes"></g>
+  <g id="legend" font-size="13"></g>
+</svg>
+<script>
+const W = 260, HEAD = 34, ROW = 26, PAD = 5;
+// [name, x, y, junction?, columns: [name, tag]]   tag: PK | FK | PKFK | FKNULL | ''
+const tables = [
+  ["Customer", 40, 40, false, [["customer_id","PK"],["first_name"],["last_name"],["email (UNIQUE)"],["city"],["loyalty_points"],["registered_date"]]],
+  ["Order", 40, 320, false, [["order_id","PK"],["order_timestamp"],["payment_method"],["total_price"],["order_status"],["customer_id","FKNULL"],["machine_id","FK"]]],
+  ["Machine", 40, 640, false, [["machine_id","PK"],["code (UNIQUE)"],["city"],["location_name"],["status"],["installed_date"]]],
+  ["Order_Item", 380, 360, true, [["order_id","PKFK"],["pizza_id","PKFK"],["quantity"],["unit_price"]]],
+  ["Machine_Inventory", 380, 660, true, [["machine_id","PKFK"],["pizza_id","PKFK"],["quantity"],["last_restocked"]]],
+  ["Topping", 720, 40, false, [["topping_id","PK"],["name (UNIQUE)"],["extra_price"],["is_vegan"]]],
+  ["Pizza_Topping", 720, 230, true, [["topping_id","PKFK"],["pizza_id","PKFK"]]],
+  ["Pizza", 720, 380, false, [["pizza_id","PK"],["name (UNIQUE)"],["category"],["base_price"],["bake_time_sec"],["is_vegetarian"],["calories"]]],
+];
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+};
+const boxes = document.getElementById("boxes");
+const tagText = { PK: "PK", FK: "FK", PKFK: "PK, FK", FKNULL: "FK (NULL ok)" };
+for (const [name, x, y, junction, cols] of tables) {
+  const h = HEAD + cols.length * ROW + PAD * 2;
+  el("rect", { x, y, width: W, height: h, fill: junction ? "#fff8dc" : "#fff", stroke: "#111", "stroke-width": 2 }, boxes);
+  el("rect", { x, y, width: W, height: HEAD, fill: junction ? "#f3e2a0" : "#dfe8f6", stroke: "#111", "stroke-width": 2 }, boxes);
+  el("text", { x: x + W / 2, y: y + 23, "text-anchor": "middle", "font-size": 17, "font-weight": "bold" }, boxes, name);
+  cols.forEach(([c, tag = ""], i) => {
+    const ty = y + HEAD + PAD + i * ROW + 18;
+    const isPK = tag.startsWith("PK");
+    el("text", { x: x + 12, y: ty, "font-size": 15, "text-decoration": isPK ? "underline" : "none",
+                 "font-weight": isPK ? "bold" : "normal" }, boxes, c);
+    if (tag) el("text", { x: x + W - 10, y: ty, "text-anchor": "end", "font-size": 12,
+                          fill: tag === "FKNULL" ? "#b3261e" : "#1f4e9c", "font-weight": "bold" }, boxes, tagText[tag]);
+  });
+}
+// row center y: tableY + 52 + 26*row
+const arrows = document.getElementById("arrows");
+const paths = [
+  "M40,502 H22 V92 H40",           // Order.customer_id -> Customer.customer_id
+  "M40,528 H30 V692 H40",         // Order.machine_id -> Machine.machine_id
+  "M380,412 H340 V372 H300",       // Order_Item.order_id -> Order.order_id
+  "M640,438 H680 V432 H720",       // Order_Item.pizza_id -> Pizza.pizza_id
+  "M380,712 H340 V692 H300",       // Machine_Inventory.machine_id -> Machine.machine_id
+  "M640,738 H700 V432 H720",       // Machine_Inventory.pizza_id -> Pizza.pizza_id
+  "M980,282 H1010 V92 H980",       // Pizza_Topping.topping_id -> Topping.topping_id
+  "M980,308 H1035 V432 H980",      // Pizza_Topping.pizza_id -> Pizza.pizza_id
+];
+for (const d of paths) el("path", { d }, arrows);
+// legend
+const lg = document.getElementById("legend");
+const lines = [
+  "Pfeil = Foreign Key  ->  Primary Key der referenzierten Tabelle",
+  "Order.customer_id darf NULL sein (Gastbestellung ohne Account), Order.machine_id ist NOT NULL",
+  "Junction Tables (gelb): PK = Kombination beider FKs, Beziehungsattribute (quantity, last_restocked, unit_price) stehen hier",
+  "Normalisierung: 1NF atomare Werte, keine Listen  |  2NF Attribute haengen vom ganzen Schluessel ab  |  3NF keine transitiven Abh.",
+];
+lines.forEach((t, i) => el("text", { x: 40, y: 880 + i * 20 }, lg, t));
+</script>
+</body>
+</html>

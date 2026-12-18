@@ -1,0 +1,126 @@
+==============================================================================
+TASK 03 - RELATIONAL MODEL  (Vorlage zum Abzeichnen von Hand)
+==============================================================================
+Abgeleitet aus deinem ERM (task-02-erm/erm.jpg).
+Legende:  _x_ = Primary Key (auf Papier UNTERSTREICHEN)
+          (FK -> tabelle.spalte) = Foreign Key, Pfeil zum referenzierten PK
+          NULL erlaubt = FK darf leer sein
+
+------------------------------------------------------------------------------
+1) RELATIONENSCHEMA (Textform)
+------------------------------------------------------------------------------
+Machine  ( _machine_id_, code (UNIQUE), city, location_name, status,
+           installed_date )
+
+Pizza    ( _pizza_id_, name (UNIQUE), category, base_price, bake_time_sec,
+           is_vegetarian, calories )
+
+Topping  ( _topping_id_, name (UNIQUE), extra_price, is_vegan )
+
+Customer ( _customer_id_, first_name, last_name, email (UNIQUE), city,
+           loyalty_points, registered_date )
+
+Order    ( _order_id_, order_timestamp, payment_method, total_price,
+           order_status,
+           machine_id  (FK -> Machine.machine_id,   NOT NULL),
+           customer_id (FK -> Customer.customer_id, NULL erlaubt = Gast) )
+
+-- aufgeloeste M:N-Beziehungen (Junction Tables) --
+
+Pizza_Topping     ( _pizza_id_ (FK -> Pizza), _topping_id_ (FK -> Topping) )
+                    "has"      -> zusammengesetzter PK aus beiden FKs
+
+Machine_Inventory ( _machine_id_ (FK -> Machine), _pizza_id_ (FK -> Pizza),
+                    quantity, last_restocked )
+                    "stocks"   -> Beziehungsattribute wandern hierher
+
+Order_Item        ( _order_id_ (FK -> Order), _pizza_id_ (FK -> Pizza),
+                    quantity, unit_price )
+                    "contains" -> Beziehungsattribute wandern hierher
+
+------------------------------------------------------------------------------
+2) DIAGRAMM (so auf Papier zeichnen)
+------------------------------------------------------------------------------
+
+ +--------------------+                         +---------------------+
+ | Customer           |                         | Topping             |
+ +--------------------+                         +---------------------+
+ | _customer_id_  PK  |<---------+         +--->| _topping_id_   PK   |
+ | first_name         |          |         |    | name                |
+ | last_name          |          |         |    | extra_price         |
+ | email              |          |         |    | is_vegan            |
+ | city               |          |         |    +---------------------+
+ | loyalty_points     |          |         |
+ | registered_date    |          |         |    +---------------------+
+ +--------------------+          |         |    | Pizza_Topping       |
+                                 |         |    +---------------------+
+ +----------------------------+  |         +----| _topping_id_ PK,FK  |
+ | Order                      |  |         +----| _pizza_id_   PK,FK  |
+ +----------------------------+  |         |    +---------------------+
+ | _order_id_            PK   |<-+---+     |
+ | order_timestamp            |  |   |     |    +---------------------+
+ | payment_method             |  |   |     +--->| Pizza               |
+ | total_price                |  |   |     |    +---------------------+
+ | order_status               |  |   |     |    | _pizza_id_     PK   |
+ | customer_id  FK (NULL ok)  |--+   |     |    | name                |
+ | machine_id   FK            |--+   |     |    | category            |
+ +----------------------------+  |   |     |    | base_price          |
+                                 |   |     |    | bake_time_sec       |
+ +--------------------+          |   |     |    | is_vegetarian       |
+ | Order_Item         |          |   |     |    | calories            |
+ +--------------------+          |   |     |    +---------------------+
+ | _order_id_  PK,FK  |----------|---+     |
+ | _pizza_id_  PK,FK  |----------|---------+
+ | quantity           |          |         |
+ | unit_price         |          |         |    +---------------------+
+ +--------------------+          |         |    | Machine_Inventory   |
+                                 |         |    +---------------------+
+ +--------------------+          |    +----|----| _machine_id_ PK,FK  |
+ | Machine            |          |    |    +----| _pizza_id_   PK,FK  |
+ +--------------------+          |    |         | quantity            |
+ | _machine_id_   PK  |<---------+----+         | last_restocked      |
+ | code               |                         +---------------------+
+ | city               |
+ | location_name      |
+ | status             |
+ | installed_date     |
+ +--------------------+
+
+ Pfeile: immer vom FK-Feld zum PK-Feld der referenzierten Tabelle.
+   Order.customer_id           -> Customer.customer_id   (darf NULL sein!)
+   Order.machine_id            -> Machine.machine_id
+   Order_Item.order_id         -> Order.order_id
+   Order_Item.pizza_id         -> Pizza.pizza_id
+   Pizza_Topping.pizza_id      -> Pizza.pizza_id
+   Pizza_Topping.topping_id    -> Topping.topping_id
+   Machine_Inventory.machine_id-> Machine.machine_id
+   Machine_Inventory.pizza_id  -> Pizza.pizza_id
+
+ Tipp fuers Zeichnen: auf Papier einfach 8 Kaesten in 2-3 Spalten, die
+ Junction Tables in die Mitte zwischen die beiden Tabellen, die sie
+ verbinden - dann kreuzen sich die Pfeile kaum.
+
+------------------------------------------------------------------------------
+3) ANGEWANDTE REGELN (kurz, kann man unten aufs Blatt schreiben)
+------------------------------------------------------------------------------
+ - 5 Entitaeten -> 5 Tabellen (Machine, Pizza, Topping, Customer, Order).
+ - 1:N "places"   (Customer 0,n - Order 0,1): customer_id als FK in Order,
+                  NULL erlaubt fuer Gastbestellungen ohne Account.
+ - 1:N "placed_at"(Machine 0,n - Order 1,1): machine_id als FK in Order,
+                  NOT NULL (jede Bestellung hat genau einen Automaten).
+ - M:N "has"      -> Pizza_Topping
+ - M:N "stocks"   -> Machine_Inventory (+ quantity, last_restocked)
+ - M:N "contains" -> Order_Item        (+ quantity, unit_price)
+   Junction Tables: PK = Kombination der beiden FKs.
+   (Alternative bei Order_Item: eigener Surrogat-PK order_item_id - beides ok.)
+
+ Normalisierung:
+ - 1NF: alle Attribute atomar, keine Wiederholungsgruppen (Toppings/Pizzas
+        stehen NICHT als Liste in einer Spalte, sondern in Junction Tables).
+ - 2NF: in den Junction Tables haengen quantity / last_restocked /
+        unit_price vom GANZEN Schluessel ab (Kombination), nicht nur von
+        einem Teil.
+ - 3NF: keine transitiven Abhaengigkeiten; z.B. steht der Pizzaname nicht
+        in Order_Item, sondern nur in Pizza. unit_price in Order_Item ist
+        trotzdem richtig, weil es der Preis ZUM KAUFZEITPUNKT ist (kann
+        sich vom aktuellen base_price unterscheiden).

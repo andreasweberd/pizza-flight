@@ -7,7 +7,7 @@
 -- --- STEP 1: One table is not enough -----------------------------------------
 -- Demo 1:
 SELECT order_id, machine_id, total_price
-FROM orders;
+FROM orders ORDER BY total_price desc
 
 
 -- --- STEP 2: CROSS JOIN vs INNER JOIN ----------------------------------------
@@ -16,8 +16,9 @@ SELECT orders.order_id, machines.code
 FROM orders
 CROSS JOIN machines;
 
+
 -- Answer 2a: How many rows did Demo 2a return, and why?
--- Answer:
+-- Answer: 90 rows
 
 -- Demo 2b (proper INNER JOIN with ON):
 SELECT orders.order_id, machines.code
@@ -25,7 +26,7 @@ FROM orders
 INNER JOIN machines ON orders.machine_id = machines.machine_id;
 
 -- Answer 2b: How many rows did Demo 2b return?
--- Answer:
+-- Answer: 15 rows
 
 
 -- --- STEP 3: Table Aliases & Column Aliases ----------------------------------
@@ -45,7 +46,7 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer:
+-- Answer: Because there are two diffenrent Data saves, so it can't be saved only as city.
 
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
@@ -68,7 +69,7 @@ LEFT JOIN customers c ON o.customer_id = c.customer_id
 WHERE c.customer_id IS NULL;
 
 -- Answer 4: Which order_ids disappeared in Demo 4a and reappeared in Demo 4b?
--- Answer:
+-- Answer: Order_IDs 4 / 9 / 14
 
 
 -- --- STEP 5: Chaining 2 Joins (M:N Junction Table) ---------------------------
@@ -87,6 +88,8 @@ WHERE p.name = 'Diavola';
 -- Join "orders o" and "machines m" to show:
 --   o.order_id, m.code AS machine_code, m.location_name, o.total_price
 -- for all orders placed in 'Hamburg'.
+--    SELECT o.orders, m.machines
+--    FROM ORDERS o , MACHINES m  *muss mir das heute nochmal anschauen*
 
 
 -- Warm-up B:
