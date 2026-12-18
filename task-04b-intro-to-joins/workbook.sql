@@ -17,7 +17,7 @@ FROM orders
 CROSS JOIN machines;
 
 -- Answer 2a: How many rows did Demo 2a return, and why?
--- Answer:  90 Zeilen. Ohne ON wird jede Zeile aus orders mit jeder Zeile aus machines
+-- Answer: 90 Zeilen. Jede Zeile aus orders mit jeder Zeile aus machines
 -- kombiniert (kartesisches Produkt): Anzahl Bestellungen x Anzahl Automaten = 90.
 
 -- Demo 2b (proper INNER JOIN with ON):
@@ -48,8 +48,8 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer: Weil es die Spalte city in machines UND in customers gibt. Ohne Alias weiß
--- die Datenbank nicht, welche gemeint ist (Fehler: "ambiguous column name").
+-- Answer: Weil es die Spalte city in machines und in customers gibt. Ohne Alias weiß
+-- die Datenbank nicht, welche gemeint ist.
 
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
