@@ -1,0 +1,102 @@
+==============================================================================
+TASK 05b - DISCOVERY LAB: INTRO TO AGGREGATIONS & GROUP BY (BEFORE TASK 06)
+==============================================================================
+
+OBJECTIVE
+------------------------------------------------------------------------------
+Before tackling Task 06, work through these 4 short experiments in DBeaver.
+You will learn how aggregate functions collapse rows into summaries, the
+Golden Rule of GROUP BY, the difference between WHERE and HAVING, and a
+classic trap with COUNT(*) on a LEFT JOIN.
+
+HOW TO WORK:
+1. Open task-05b-intro-to-aggregations/workbook.sql in DBeaver.
+2. Run each demo query one by one (Ctrl+Enter) and observe the result.
+3. Fill in the "-- Answer:" comments and Warm-ups A & B, then commit and push
+   to YOUR OWN BRANCH.
+
+
+STEP 1 - AGGREGATE FUNCTIONS & COLUMN ALIASES
+------------------------------------------------------------------------------
+So far, every SELECT returned one output row per table row.
+Aggregate functions collapse MANY rows into ONE summary value:
+
+  COUNT(*)        - number of rows
+  COUNT(col)      - number of rows where "col" is NOT NULL
+  SUM(col)        - sum of numeric values
+  AVG(col)        - average of numeric values
+  MIN(col)        - smallest value
+  MAX(col)        - largest value
+
+Always give aggregate results a clean column alias using AS:
+    SELECT COUNT(*) AS total_pizzas,
+           ROUND(AVG(base_price), 2) AS avg_price
+    FROM pizzas;
+
+Run Demo 1 in workbook.sql!
+
+
+STEP 2 - GROUP BY AND THE GOLDEN RULE
+------------------------------------------------------------------------------
+What if you want ONE summary row PER CATEGORY (instead of one row for the
+whole table)? Add "GROUP BY category":
+
+    SELECT category, COUNT(*) AS pizza_count
+    FROM pizzas
+    GROUP BY category;
+
+SQL splits the rows into buckets (Classic, Meat, Vegetarian, Special) and
+runs COUNT(*) inside each bucket.
+
+THE GOLDEN RULE OF GROUP BY:
+Every column in SELECT that is NOT inside an aggregate function (COUNT, SUM,
+AVG, MIN, MAX) MUST appear in the GROUP BY clause!
+
+Try running Demo 2b (uncomment it temporarily in DBeaver):
+    SELECT category, name, COUNT(*) FROM pizzas GROUP BY category;
+
+Why does H2 reject it? Because the 'Vegetarian' bucket has 3 different pizza
+names (Funghi, Quattro Formaggi, Veggie Deluxe) - SQL cannot squeeze 3 names
+into 1 summary row!
+
+
+STEP 3 - WHERE VS. HAVING (THE ORDER OF EXECUTION)
+------------------------------------------------------------------------------
+Beginners often confuse WHERE and HAVING. Remember when each one runs:
+
+  1. FROM / JOIN  -> pick and combine tables
+  2. WHERE        -> filter INDIVIDUAL ROWS (BEFORE grouping)
+  3. GROUP BY     -> put remaining rows into buckets
+  4. HAVING       -> filter WHOLE BUCKETS (AFTER grouping)
+  5. SELECT       -> choose columns & aliases
+  6. ORDER BY     -> sort final result
+
+Rule of thumb:
+  - Filtering on a normal column (e.g. order_status = 'COMPLETED') -> WHERE
+  - Filtering on an aggregate (e.g. COUNT(*) >= 3 or SUM(...) > 30) -> HAVING
+
+Run Demos 3a and 3b in workbook.sql to compare them side by side!
+
+
+STEP 4 - THE COUNT(*) TRAP ON A LEFT JOIN
+------------------------------------------------------------------------------
+Suppose you want ALL machines (even those with 0 orders) and their order
+count. Compare Demo 4a vs Demo 4b in workbook.sql!
+
+  - Demo 4a uses COUNT(*)          -> PF-FRA-01 wrongly shows 1!
+  - Demo 4b uses COUNT(o.order_id) -> PF-FRA-01 correctly shows 0!
+
+Why? Because LEFT JOIN produces 1 row for PF-FRA-01 with o.order_id = NULL.
+COUNT(*) counts rows (including NULLs), while COUNT(o.order_id) only counts
+non-NULL order IDs!
+
+
+SUBMISSION REQUIREMENTS
+------------------------------------------------------------------------------
+1. Complete the "-- Answer:" lines and Warm-ups A & B in
+   task-05b-intro-to-aggregations/workbook.sql and verify in DBeaver.
+2. Commit and push to YOUR OWN BRANCH (never master):
+
+       git add task-05b-intro-to-aggregations/workbook.sql
+       git commit -m "Complete task 05b: intro to aggregations and GROUP BY"
+       git push
