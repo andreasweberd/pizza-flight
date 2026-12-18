@@ -1,0 +1,69 @@
+==============================================================================
+GUIDE - SQL ALIASES & JOINS CHEAT SHEET (FOR TASK 05)
+==============================================================================
+
+If you have not done task-04b-intro-to-joins/ yet, complete it first!
+
+
+1. ALIASES (TEMPORARY NICKNAMES)
+------------------------------------------------------------------------------
+Table Alias (shortens table names and avoids "ambiguous column" errors):
+    FROM orders o
+    INNER JOIN machines m ON o.machine_id = m.machine_id
+
+Column Alias (renames a column header in the output using AS):
+    SELECT p.name AS pizza_name,
+           t.name AS topping_name
+    ...
+
+Note: Aliases NEVER change the real table or column names in the database.
+
+
+2. JOIN TYPES AT A GLANCE
+------------------------------------------------------------------------------
+INNER JOIN
+  Returns ONLY rows where the ON condition matches in BOTH tables.
+
+      SELECT o.order_id, m.code
+      FROM orders o
+      INNER JOIN machines m ON o.machine_id = m.machine_id;
+
+LEFT JOIN
+  Returns ALL rows from the LEFT table, plus matching rows from the RIGHT
+  table (or NULL if no match exists).
+
+      SELECT c.first_name, o.order_id
+      FROM customers c
+      LEFT JOIN orders o ON c.customer_id = o.customer_id;
+
+LEFT JOIN + WHERE right.pk IS NULL  (Find unmatched rows!)
+  Keeps ONLY rows from the LEFT table that have NO match in the RIGHT table.
+
+      -- Worked example: toppings that are NOT default on any pizza
+      SELECT t.topping_id, t.name
+      FROM toppings t
+      LEFT JOIN pizza_toppings pt ON t.topping_id = pt.topping_id
+      WHERE pt.topping_id IS NULL;
+
+
+3. CHAINING JOINS (3 TABLES / M:N JUNCTION TABLE)
+------------------------------------------------------------------------------
+To connect two tables separated by a junction table, add a second JOIN:
+
+    -- Worked example: show all pizzas stocked in Berlin machines
+    SELECT m.code AS machine_code,
+           p.name AS pizza_name,
+           mi.quantity
+    FROM machines m
+    INNER JOIN machine_inventory mi ON m.machine_id = mi.machine_id
+    INNER JOIN pizzas p ON mi.pizza_id = p.pizza_id
+    WHERE m.city = 'Berlin'
+    ORDER BY m.code, p.name;
+
+
+4. QUICK TROUBLESHOOTING
+------------------------------------------------------------------------------
+- "Column NAME is ambiguous"  -> Prefix with table alias (p.name, t.name).
+- Too many rows (e.g. 90+)?   -> Check your ON condition!
+- Missing guest orders/0-row  -> Switch INNER JOIN to LEFT JOIN.
+  items?
