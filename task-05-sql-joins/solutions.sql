@@ -5,8 +5,10 @@
 
 -- 1. List all orders with machine code and city (order_id, code, city, order_timestamp, total_price).
 
+SELECT ORDER_ID, ORDER_TIMESTAMP, TOTAL_PRICE, CODE, CITY FROM ORDERS LEFT JOIN MACHINES
 
 -- 2. List all orders placed by registered customers (order_id, first_name, last_name, total_price, order_status).
+
 
 
 -- 3. List ALL orders (including guest orders) with customer first_name and last_name if available, ordered by order_id.
