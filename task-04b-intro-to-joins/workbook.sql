@@ -17,7 +17,7 @@ FROM orders
 CROSS JOIN machines;
 
 -- Answer 2a: How many rows did Demo 2a return, and why?
--- Answer:
+-- Answer:90 weil es gibt insgesammt 90 Bestellungen 
 
 -- Demo 2b (proper INNER JOIN with ON):
 SELECT orders.order_id, machines.code
@@ -25,7 +25,7 @@ FROM orders
 INNER JOIN machines ON orders.machine_id = machines.machine_id;
 
 -- Answer 2b: How many rows did Demo 2b return?
--- Answer:
+-- Answer:15
 
 
 -- --- STEP 3: Table Aliases & Column Aliases ----------------------------------
@@ -45,7 +45,7 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer:
+-- Answer:damit die Inner joins wissen wo sie drauf zugreifen müssen, das sind Quasi nur kürzel
 
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
@@ -68,7 +68,9 @@ LEFT JOIN customers c ON o.customer_id = c.customer_id
 WHERE c.customer_id IS NULL;
 
 -- Answer 4: Which order_ids disappeared in Demo 4a and reappeared in Demo 4b?
--- Answer:
+-- Answer:bei 4 a sind 9,14 weg und bei 4a sidn diese wieder aufgetaucht weil 
+--WHERE c.customer_id IS NULL; dieser Befehl sagt das auch die werte wo NULL also nichts drin steht angezeit werden sollen 
+--der hat bei 4a gefehlt 
 
 
 -- --- STEP 5: Chaining 2 Joins (M:N Junction Table) ---------------------------
@@ -84,9 +86,15 @@ WHERE p.name = 'Diavola';
 -- --- YOUR TURN: 2 SHORT WARM-UPS ---------------------------------------------
 
 -- Warm-up A:
--- Join "orders o" and "machines m" to show:
---   o.order_id, m.code AS machine_code, m.location_name, o.total_price
--- for all orders placed in 'Hamburg'.
+SELECT o.order_id,
+       m.code AS machine_code,
+       m.location_name,
+       o.total_price
+FROM orders o
+JOIN machines m ON o.machine_id = m.machine_id
+WHERE m.city = 'Hamburg';
+
+
 
 
 -- Warm-up B:
@@ -94,3 +102,11 @@ WHERE p.name = 'Diavola';
 --   o.order_id, p.name AS pizza_name, oi.quantity
 -- for order_id = 5.
 
+
+select o.order_id,
+		p.name as pizza _name,
+		oi.quantity
+from orders o 
+join order_items oi on o.order_id = o.order_id 
+JOIN pizzas p       ON oi.pizza_id = p.pizza_id
+WHERE o.order_id = 5;
