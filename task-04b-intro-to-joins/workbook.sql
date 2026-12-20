@@ -104,7 +104,7 @@ WHERE m.city = 'Hamburg';
 
 
 select o.order_id,
-		p.name as pizza _name,
+		p.name as pizza_name,
 		oi.quantity
 from orders o 
 join order_items oi on o.order_id = o.order_id 
