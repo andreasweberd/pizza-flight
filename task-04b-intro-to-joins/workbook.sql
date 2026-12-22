@@ -17,7 +17,7 @@ FROM orders
 CROSS JOIN machines;
 
 -- Answer 2a: How many rows did Demo 2a return, and why?
--- Answer:
+-- Answer: 90, Kartesisches Produkt
 
 -- Demo 2b (proper INNER JOIN with ON):
 SELECT orders.order_id, machines.code
@@ -25,7 +25,7 @@ FROM orders
 INNER JOIN machines ON orders.machine_id = machines.machine_id;
 
 -- Answer 2b: How many rows did Demo 2b return?
--- Answer:
+-- Answer:15, because of the ON, meaning it joins machiens.code with orders.id where the machien_id matches
 
 
 -- --- STEP 3: Table Aliases & Column Aliases ----------------------------------
@@ -45,7 +45,7 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer:
+-- Answer: city exists in machiens and customers therefore aliase can be used to specify which one is meant where.
 
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
@@ -68,7 +68,7 @@ LEFT JOIN customers c ON o.customer_id = c.customer_id
 WHERE c.customer_id IS NULL;
 
 -- Answer 4: Which order_ids disappeared in Demo 4a and reappeared in Demo 4b?
--- Answer:
+-- Answer: 4, 9 and 14 because their value is null
 
 
 -- --- STEP 5: Chaining 2 Joins (M:N Junction Table) ---------------------------
@@ -88,9 +88,27 @@ WHERE p.name = 'Diavola';
 --   o.order_id, m.code AS machine_code, m.location_name, o.total_price
 -- for all orders placed in 'Hamburg'.
 
+SELECT 
+o.ORDER_ID,
+m.CODE AS machine_code,
+m.location_name,
+o.TOTAL_PRICE 
+FROM ORDERS o 
+INNER JOIN MACHINES m ON o.MACHINE_ID = m.MACHINE_ID 
+WHERE m.CITY = 'Hamburg';
+
 
 -- Warm-up B:
 -- Chain 2 joins (orders o -> order_items oi -> pizzas p) to show:
 --   o.order_id, p.name AS pizza_name, oi.quantity
 -- for order_id = 5.
+
+SELECT 
+o.order_id,
+p.name AS pizza_name,
+oi.quantity
+FROM ORDERS o 
+INNER JOIN ORDER_ITEMS oi ON oi.ORDER_ID = o.ORDER_ID 
+INNER JOIN PIZZAS p ON oi.PIZZA_ID = p.PIZZA_ID 
+WHERE o.ORDER_ID = 5;
 
