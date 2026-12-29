@@ -45,8 +45,7 @@ SELECT name AS pizza_name,
 FROM pizzas;
 
 -- Answer 3: Why did Demo 3a need "m.city" and "c.city" instead of just "city"?
--- Answer:
-
+-- Answer: Because Demo 3a has matched both city's in one
 
 -- --- STEP 4: INNER JOIN vs LEFT JOIN -----------------------------------------
 -- Demo 4a (INNER JOIN - drops guest orders):
